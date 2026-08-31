@@ -1,4 +1,6 @@
-# Build-a-Complete-Medical-Chatbot-with-LLMs-LangChain-Pinecone-Flask-AWS
+# Medical-Chatbot
+
+A RAG-based Medical Chatbot built with LLMs, LangChain, Pinecone, Flask & AWS
 
 ## How to Run?
 
@@ -7,10 +9,11 @@
 ---
 
 ### **1. Clone the repository**
+
 ```bash
-git clone https://github.com/stone-coding/Build-a-Complete-Medical-Chatbot-with-LLMs-LangChain-Pinecone-Flask-AWS.git
-cd Build-a-Complete-Medical-Chatbot-with-LLMs-LangChain-Pinecone-Flask-AWS
-````
+git clone https://github.com/PratapThondapu/Medical-Chatbot.git
+cd Medical-Chatbot
+```
 
 ---
 
@@ -59,7 +62,7 @@ python app.py
 Then open:
 
 ```
-http://localhost:5000
+http://localhost:8080
 ```
 
 ---
@@ -69,29 +72,47 @@ http://localhost:5000
 * Python
 * LangChain
 * Flask
-* GPT
+* OpenAI GPT-4o-mini
 * Pinecone
+* HuggingFace Embeddings (all-MiniLM-L6-v2)
 * AWS (EC2, ECR)
 * CI/CD Deployment with GitHub Actions
+
+---
+
+## How It Works (RAG Pipeline)
+
+1. Medical PDFs are loaded from the `data/` folder
+2. Text is split into chunks (500 chars, 20 char overlap)
+3. Chunks are embedded using `sentence-transformers/all-MiniLM-L6-v2`
+4. Embeddings are stored in a Pinecone vector index
+5. On each user query, the top 3 most relevant chunks are retrieved
+6. Retrieved context + question are passed to `gpt-4o-mini` to generate a grounded answer
 
 ---
 
 ## AWS Deployment Steps
 
 1. **Login to AWS console.**
+
 2. **Create IAM user for deployment** (with specific access):
 
    * `AmazonEC2ContainerRegistryFullAccess`
    * `AmazonEC2FullAccess`
+
 3. **Create ECR repo** to store/save docker image
    Save the URI:
 
    ```
-   302263089029.dkr.ecr.us-east-1.amazonaws.com/medicalbot
+   xxxxxxxxxxxx.dkr.ecr.us-east-1.amazonaws.com/medicalbot
    ```
+
 4. **Build docker image** of the source code.
+
 5. **Push docker image to ECR**.
+
 6. **Launch EC2 instance** (Ubuntu).
+
 7. **Install Docker in EC2**:
 
    ```bash
@@ -102,13 +123,17 @@ http://localhost:5000
    sudo usermod -aG docker ubuntu
    newgrp docker
    ```
+
 8. **Pull docker image from ECR** in EC2.
+
 9. **Run docker image** in EC2.
+
 10. **Configure EC2 as a self-hosted GitHub runner**:
 
     * Go to **Settings > Actions > Runners > New self-hosted runner**
     * Choose OS
     * Run the provided commands in EC2 terminal
+
 11. **Setup GitHub Secrets**:
 
     * `AWS_ACCESS_KEY_ID`
@@ -118,4 +143,9 @@ http://localhost:5000
     * `PINECONE_API_KEY`
     * `OPENAI_API_KEY`
 
-```
+---
+
+## Disclaimer
+
+This chatbot is a learning/portfolio project and is not a substitute for professional medical advice.
+
